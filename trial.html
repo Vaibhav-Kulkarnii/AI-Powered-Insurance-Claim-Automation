@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit New Claim</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font and base styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* Slate 100 background */
+        }
+        /* Custom styling for file input appearance */
+        .custom-file-input::-webkit-file-upload-button {
+            visibility: hidden;
+        }
+        .custom-file-input::before {
+            content: 'Select Bill (PDF)';
+            display: inline-block;
+            background: #cbd5e1; /* Slate 300 */
+            border: 1px solid #94a3b8; /* Slate 400 */
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            outline: none;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: 600;
+            color: #334155; /* Slate 700 */
+            transition: all 0.2s;
+        }
+        .custom-file-input:hover::before {
+            background: #e2e8f0; /* Slate 200 */
+        }
+        .custom-file-input:active::before {
+            background: #94a3b8; /* Slate 400 */
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex justify-center items-start">
+
+    <div class="w-full max-w-2xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-blue-700 tracking-tight">
+                Automated Claim Submission
+            </h1>
+            <p class="text-md text-gray-500 mt-2">Enter the details below and upload the medical bill for AI analysis.</p>
+        </header>
+
+        <!-- Form Card -->
+        <!-- NOTE: The 'action' should be set to your Flask route, typically '/submit_claim' or similar -->
+        <form action="/submit_claim" method="POST" enctype="multipart/form-data" class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl border border-gray-200 space-y-6">
+
+            <!-- Patient Information -->
+            <div class="border-b border-gray-200 pb-4">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Patient & Claim Information</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700">Patient Name</label>
+                        <input type="text" id="name" name="name" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                    </div>
+                    <div>
+                        <label for="address" class="block text-sm font-medium text-gray-700">Patient Address</label>
+                        <input type="text" id="address" name="address" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                    </div>
+                    <div>
+                        <label for="claim_type" class="block text-sm font-medium text-gray-700">Claim Type</label>
+                        <select id="claim_type" name="claim_type" required
+                                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border bg-white">
+                            <option value="Hospitalization">Hospitalization</option>
+                            <option value="Consultation">Consultation</option>
+                            <option value="Medication">Medication</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="date" class="block text-sm font-medium text-gray-700">Date of Claim</label>
+                        <input type="date" id="date" name="date" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medical Information -->
+            <div class="border-b border-gray-200 pb-4">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Medical & Financial Details</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="medical_facility" class="block text-sm font-medium text-gray-700">Medical Facility</label>
+                        <input type="text" id="medical_facility" name="medical_facility" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                    </div>
+                    <div>
+                        <label for="claim_reason" class="block text-sm font-medium text-gray-700">Claim Reason (Brief)</label>
+                        <input type="text" id="claim_reason" name="claim_reason" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label for="description" class="block text-sm font-medium text-gray-700">Detailed Description of Service</label>
+                    <textarea id="description" name="description" rows="3" required
+                              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border resize-none"></textarea>
+                </div>
+
+            </div>
+
+            <!-- Document Upload -->
+            <div class="pb-4">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Upload Medical Bill (PDF)</h2>
+                <input type="file" id="file" name="file" accept=".pdf" required
+                       class="mt-1 custom-file-input block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+            </div>
+
+
+            <!-- Submit Button -->
+            <div class="flex justify-end pt-4">
+                <button type="submit"
+                        class="px-8 py-3 bg-blue-600 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition duration-150 ease-in-out w-full md:w-auto">
+                    Analyze Claim
+                </button>
+            </div>
+        </form>
+
+        <p class="text-xs text-gray-400 mt-6 text-center">
+            Files are processed securely for automated analysis.
+        </p>
+    </div>
+
+</body>
+</html>

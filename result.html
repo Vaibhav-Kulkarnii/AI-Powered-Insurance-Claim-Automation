@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claim Analysis Result</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font and base styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Light gray background */
+        }
+        /* Style for pre-formatted output content from the LLM */
+        .llm-output-content {
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex justify-center items-start">
+
+    <div class="w-full max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-blue-800 tracking-tight">
+                Insurance Claim Analysis
+            </h1>
+            <p class="text-xl text-gray-500 mt-2">Final Decision and Reasoning</p>
+        </header>
+
+        <!-- Main Content Card -->
+        <div class="bg-white p-6 sm:p-10 rounded-xl shadow-2xl border border-gray-100">
+
+            <!-- Claim Details Section -->
+            <h2 class="text-2xl font-semibold text-gray-700 mb-6 border-b pb-2">Submitted Claim Information</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm text-gray-600">
+
+                <!-- Patient & Facility Info -->
+                <div class="space-y-3">
+                    <p class="flex justify-between md:block"><span class="font-medium text-gray-800">Patient Name:</span> <span class="md:block md:text-lg text-right">{{ name }}</span></p>
+                    <p class="flex justify-between md:block"><span class="font-medium text-gray-800">Address:</span> <span class="md:block text-right">{{ address }}</span></p>
+                    <p class="flex justify-between md:block"><span class="font-medium text-gray-800">Medical Facility:</span> <span class="md:block text-right">{{ medical_facility }}</span></p>
+                    <p class="flex justify-between md:block"><span class="font-medium text-gray-800">Date of Claim:</span> <span class="md:block text-right">{{ date }}</span></p>
+                </div>
+
+                <!-- Financial & Reason Info -->
+                <div class="space-y-3 pt-4 md:pt-0 border-t md:border-t-0">
+                    <p class="flex justify-between md:block"><span class="font-medium text-gray-800">Claim Type:</span> <span class="md:block text-right">{{ claim_type }}</span></p>
+                    <p class="flex justify-between md:block"><span class="font-medium text-gray-800">Total Claim Amount:</span> <span class="md:block text-right font-bold text-xl text-blue-600">${{ total_claim_amount }}</span></p>
+                    <p class="flex justify-between md:block"><span class="font-medium text-gray-800">Claim Reason:</span> <span class="md:block text-right">{{ claim_reason }}</span></p>
+                    <p class="flex justify-between md:block"><span class="font-medium text-gray-800">Description:</span> <span class="md:block text-right">{{ description }}</span></p>
+                </div>
+            </div>
+
+            <!-- LLM Analysis Section -->
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4 mt-10 border-b pb-2">Analysis Result</h2>
+
+            <!-- Output Block - Visual differentiation based on a simple check of the output text -->
+            <div
+                class="p-6 rounded-lg shadow-inner llm-output-block
+                {% if 'Rejected' in output or 'Deny' in output %}
+                    bg-red-50 border-red-300 text-red-800
+                {% elif 'Approved' in output or 'Confirmed' in output %}
+                    bg-green-50 border-green-300 text-green-800
+                {% else %}
+                    bg-blue-50 border-blue-300 text-blue-800
+                {% endif %}
+                border-2 transition-all duration-300 hover:shadow-md"
+            >
+                <h3 class="text-xl font-bold mb-3 flex items-center">
+                    <!-- Icon based on outcome -->
+                    {% if 'Rejected' in output or 'Deny' in output %}
+                        <svg class="w-6 h-6 mr-3 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                        Claim Decision
+                    {% elif 'Approved' in output or 'Confirmed' in output %}
+                        <svg class="w-6 h-6 mr-3 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                        Claim Approved
+                    {% else %}
+                        <svg class="w-6 h-6 mr-3 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2V7zm0 8h2v2h-2v-2z"/></svg>
+                        Review Output
+                    {% endif %}
+                </h3>
+                <!-- The LLM output content. | safe is used here because your Python code inserted <br> tags. -->
+                <div class="llm-output-content text-base">{{ output | safe }}</div>
+            </div>
+
+            <!-- Footer for Context -->
+            <p class="text-xs text-gray-400 mt-8 text-center">
+                This analysis is based on the provided claim data and internal exclusion policies. Please verify the output with a human agent for final confirmation.
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>
