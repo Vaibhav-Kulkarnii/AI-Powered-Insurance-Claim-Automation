@@ -1,7 +1,4 @@
-Here’s a **professional, clean, and compact `README.md`** for your GitHub project —
-perfect for showcasing **ClaimEase** with AWS EC2 + Gemini API setup 👇
 
----
 
 # 🩺 ClaimEase – AI-Powered Insurance Claim Automation
 
