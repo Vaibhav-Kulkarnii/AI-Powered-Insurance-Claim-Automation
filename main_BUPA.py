@@ -22,16 +22,14 @@ except ImportError:
 
 # --- Configuration and Initialization ---
 
-# Get the Gemini API key
-# NOTE: Replace "YOUR KEY HERE" with your actual Gemini API key.
-api_key = "AIzaSyDJrkABHZlCr0JfKxun1Z70N8vI9Ij2l5A" 
+# Read credentials from the server environment; never commit API keys.
+api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
-if api_key is None or api_key == "":
-    print("Gemini API key not set or empty. Please set the environment variable.")
-    # In a real app, you would exit or raise an error here.
+if not api_key or not api_key.strip():
+    raise RuntimeError("Set GEMINI_API_KEY or GOOGLE_API_KEY in the server environment.")
 
-# Initialize the Gemini API key environment variable for LangChain
-os.environ['GEMINI_API_KEY'] = api_key 
+# Keep the SDK environment consistent for any downstream Gemini calls.
+os.environ['GEMINI_API_KEY'] = api_key
 FAISS_PATH = "faiss_index" # Path for vector store (not strictly used here but kept for context)
 
 # Flask App
